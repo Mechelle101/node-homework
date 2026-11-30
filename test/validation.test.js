@@ -1,5 +1,6 @@
 const { userSchema } = require("../validation/userSchema");
 const { taskSchema, patchTaskSchema } = require("../validation/taskSchema");
+const { PrismaClientExtends } = require("@prisma/client/extension");
 
 // userSchema tests
 describe("user object validation tests", () => {
@@ -125,5 +126,23 @@ describe("task object validation tests", () => {
       isCompleted: true,
     });
     expect(value.isCompleted).toBe(true);
+  });
+});
+
+// patchTaskSchema tests
+describe("patch task object validation tests", () => {
+  // test 12...
+  it("12. does not require a title", () => {
+    const { error } = patchTaskSchema.validate(
+      { isCompleted: true },
+      { abortEarly: false },
+    );
+    expect(error).toBeFalsy();
+  });
+
+  // test 13...
+  it("13. leaves isCompleted undefined when no value is provided", () => {
+    const { value } = patchTaskSchema.validate({ title: "new title" });
+    expect(value.isCompleted).toBeUndefined();
   });
 });
