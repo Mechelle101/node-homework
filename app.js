@@ -32,7 +32,7 @@ app.use(
 // security related response header
 app.use(helmet());
 // body parsing must come before routes
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 // parse the cookie header into req.cookie
 app.use(cookieParser());
 // sanitize incoming data, comes after the parsers so req.body exists
