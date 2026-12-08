@@ -6,14 +6,12 @@ const { getPagination, buildPagination } = require("../utils/pagination");
 
 // GET /api/analytics/users/:id - task stats
 exports.getUserAnalytics = async (req, res) => {
-    // validate the user id from the url
     const userId = parseInt(req.params?.id);
 
     if(isNaN(userId)) {
         return res.status(400).json({ message: "Invalid user ID." });
     }
 
-    // 404 checks users exists
     const user = await prisma.user.findUnique({
         where: { id: userId },
         select: { id: true },
@@ -28,7 +26,6 @@ exports.getUserAnalytics = async (req, res) => {
 
     // independent queries, run at the same time
     const [taskStats, recentTasks, weeklyProgress] = await Promise.all([
-        // count of completed / not completed
         prisma.task.groupBy({
             by: ["isCompleted"],
             where: { userId },
@@ -64,13 +61,11 @@ exports.getUserAnalytics = async (req, res) => {
         }),
     ]);
 
-    // sending the results
     res.status(200).json({ taskStats, recentTasks, weeklyProgress });
 };
 
 // GET /api/analytics/users getting all users with counts, pagination
 exports.getUsersWithStats = async (req, res) => {
-    // pagination helper
     const paging = getPagination(req.query);
     if(paging.error) {
         return res.status(400).json({ message: paging.error });
@@ -99,7 +94,6 @@ exports.getUsersWithStats = async (req, res) => {
         prisma.user.count(),
     ]);
 
-    // rebuild each user
     const users = usersRaw.map(user => ({
         id: user.id, 
         name: user.name,
@@ -109,7 +103,6 @@ exports.getUsersWithStats = async (req, res) => {
         Task: user.Task,
     }));
 
-    // pagination obj
     const pagination = buildPagination(page, limit, totalUsers);
 
     res.status(200).json({ users, pagination });
@@ -136,7 +129,6 @@ exports.searchTasks = async (req, res) => {
     const exactMatch = searchQuery;             // exact (case-insensitive)
     const startsWith = `${searchQuery}%`;       // starts with
 
-    // raw sql
     const searchResults = await prisma.$queryRaw`
         SELECT
             t.id,
@@ -161,7 +153,6 @@ exports.searchTasks = async (req, res) => {
       LIMIT ${limit}
     `;
 
-    // results of the search term and how many come back
     res.status(200).json({
         results: searchResults,
         query: searchQuery,

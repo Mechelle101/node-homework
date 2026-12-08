@@ -16,12 +16,11 @@ const buildTaskWhere = (query, userId) => {
         };
     }
 
-    // idCompleted: only true or false is allowed
+    // isCompleted: only true or false is allowed
     if(query.isCompleted !== undefined) {
         if(query.isCompleted !== "true" && query.isCompleted !== "false") {
             return { error: "isCompleted must be true or false." };
         }
-        // turn the string "true"/"false" into a boolean
         whereClause.isCompleted = query.isCompleted === "true";
     }
 
@@ -107,7 +106,6 @@ const buildTaskSelect = (query) => {
 exports.create = async (req, res, next) => {
     if (!req.body) req.body = {};
 
-    // validate first
     const { error, value } = taskSchema.validate(req.body, { abortEarly: false });
     if(error) return res.status(400).json({ message: error.message });
 
@@ -121,7 +119,6 @@ exports.create = async (req, res, next) => {
         // all database errors go to the global error handler
         return next(err);
     }
-    // getting the task row from the DB
     res.status(201).json(task);
 };
 
@@ -136,7 +133,6 @@ exports.bulkCreate = async (req, res, next) => {
         });
     }
 
-    // validate tasks before inserting
     const validTasks = [];
     for(const task of tasks) {
         const { error, value } = taskSchema.validate(task);
@@ -171,28 +167,24 @@ exports.bulkCreate = async (req, res, next) => {
 };
 
 exports.index = async (req, res) => {
-    // pagination - read page and limit from the query
     const paging = getPagination(req.query);
     if(paging.error) {
         return res.status(400).json({ message: paging.error });
     }
     const { page, limit, skip } = paging;
 
-    // filters - build the where obj 
     const filters = buildTaskWhere(req.query, req.user.id);
     if(filters.error) {
         return res.status(400).json({ message: filters.error });
     }
     const { whereClause } = filters;
     
-    // getting only the users tasks
     // runs the page and count query at the same time
     const [tasks, totalTasks] = await Promise.all([
         prisma.task.findMany({
             // whereClause already contains userId and filters
             where: whereClause,
             select: buildTaskSelect(req.query),
-            // pagination and sorting
             skip: skip, //rows before the page
             take: limit, //rows on the page
             orderBy: getOrderBy(req.query), 
@@ -200,7 +192,6 @@ exports.index = async (req, res) => {
         prisma.task.count({ where: whereClause }),
     ]);
 
-    // returns 404, no task for this user
     if(totalTasks === 0) {
         return res.status(404).json({ message: "No task found for this user." });
     }
@@ -215,7 +206,6 @@ exports.show = async (req, res) => {
     // route params arrive as strings, convert to a number
     const taskId = parseInt(req.params?.id);
 
-    // not a valid number: 400
     if(!taskId) {
         return res.status(400).json({ message: "Task ID passed is not valid." });
     }
@@ -238,7 +228,6 @@ exports.show = async (req, res) => {
         },
     });
 
-    // not a match for this user: 404
     if(!task) {
         return res.status(404).json({ message: "That task was not found." });
     }
@@ -247,14 +236,11 @@ exports.show = async (req, res) => {
 };
 
 exports.update = async (req, res, next) => {
-    // check Joi gets the obj
     if (!req.body) req.body = {};
 
-    // validate the patch body
     const { error, value } = patchTaskSchema.validate(req.body, { abortEarly: false });
     if(error) return res.status(400).json({ message: error.message });
 
-    // convert route params from string to num.
     const taskId = parseInt(req.params?.id);
     if(!taskId) {
         return res.status(400).json({ message: "The task ID was not valid." });
@@ -283,7 +269,6 @@ exports.update = async (req, res, next) => {
 };
 
 exports.deleteTask = async (req, res, next) => {
-    // convert route params from string to number
     const taskId = parseInt(req.params?.id);
     if(!taskId) {
         return res.status(400).json({ message: "The task ID was not valid." });
@@ -304,7 +289,6 @@ exports.deleteTask = async (req, res, next) => {
         return next(err);
     }
 
-    // send back a copy of what was deleted
     res.status(200).json(task);
 
 };
