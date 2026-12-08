@@ -1,9 +1,8 @@
 
 // --- Task Routes ---
 const express = require("express");
-const router = express.Router();// mini-app only holding routes
+const router = express.Router();
 
-// destructuring the functions out of the exported object
 const {
     create,
     bulkCreate,

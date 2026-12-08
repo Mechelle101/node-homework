@@ -29,17 +29,13 @@ app.use(
     }),
 );
 
-// security related response header
 app.use(helmet());
 // body parsing must come before routes
-app.use(express.json());
-// parse the cookie header into req.cookie
+app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 // sanitize incoming data, comes after the parsers so req.body exists
 app.use(xss());
 
-// Router must come after express.json() — middleware runs in order,
-// express.json() must come before the routes so that erq.body exists in the controllers
 app.use("/api", timeRouter);
 app.get("/", (req, res) => {
     res.send("Hello, World!");
@@ -102,7 +98,6 @@ async function shutdown(code = 0) {
         });
         console.log("HTTP server closed.");
 
-        // close Prisma connection 
         await prisma.$disconnect();
                 console.log("Prisma disconnected");
     } catch (err) {
