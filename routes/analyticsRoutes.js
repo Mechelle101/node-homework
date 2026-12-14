@@ -1,9 +1,8 @@
 
 // --- Analytics Routes ---
 const express = require("express");
-const router = express.Router(); // holding routes
+const router = express.Router();
 
-// destructuring the functions out of the exported object
 const {
     getUserAnalytics,
     getUsersWithStats,
