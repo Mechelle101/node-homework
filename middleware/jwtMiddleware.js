@@ -23,7 +23,7 @@ module.exports = async (req, res, next) => {
       id: decoded.id,
       // RBAC: "admin,user" -> ["admin", "user"]; no roles -> []
       roles: decoded.roles
-        ? decoded.role.split(",").map((role) => role.trim())
+        ? decoded.roles.split(",").map((role) => role.trim())
         : [],
     };
     // this is where the id is kept for subsequent use in access control.  We

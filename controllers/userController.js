@@ -97,7 +97,7 @@ const register = async (req, res, next) => {
         const result = await prisma.$transaction(async (tx) => {
             const newUser = await tx.user.create({
                 data: { name, email, hashedPassword },
-                select: { id: true, email: true, name: true, createdAt: true, role: true },
+                select: { id: true, email: true, name: true, createdAt: true, roles: true },
             });
 
             // welcome tasks
