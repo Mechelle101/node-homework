@@ -1,3 +1,53 @@
 
 Here is the URL for my Render project
 https://mechelles-node.onrender.com
+
+EXTRA FEATURE: Role-Based Access Control (RBAC)
+ 
+What it does:
+- The users table has a new "roles" column (comma-separated string).
+  Every user defaults to "user". Admins are assigned "admin" directly in
+  the database with Prisma Studio; there is no public route that sets roles.
+- At logon (and register), the user's roles are added to the JWT. The JWT
+  middleware splits them into an array and stores them in req.user.roles.
+- New middleware (middleware/requireRole.js) protects every route under
+  /api/analytics. Users without the "admin" role receive 401.
+- Before this change, any logged-in user could read every user's data
+  through the analytics routes. Task and user routes are unchanged.
+- Roles are read when the JWT is created, so a user whose role changes must
+  log on again.
+- Unit tests: test/requireRole.test.js (npx jest test/requireRole.test.js)
+ 
+Modified REST APIs (now admin-only; requests and responses otherwise unchanged):
+1. GET /api/analytics/users
+   Query parameters: page (optional, default 1), limit (optional, 1-100, default 10)
+   Request body: none
+2. GET /api/analytics/users/:id
+   Path parameter: id (a user id)
+   Request body: none
+3. GET /api/analytics/tasks/search
+   Query parameters: q (required, at least 2 characters), limit (optional, 1-100, default 20)
+   Request body: none
+ 
+Also changed:
+- POST /api/users/register: request unchanged. The returned user object now
+  includes "roles": "user". Sending a "roles" field returns 400
+  ("roles" is not allowed), so users cannot assign themselves a role.
+- POST /api/users/logon: request and response unchanged; the JWT now carries roles.
+ 
+Test accounts on the deployed app:
+- Admin: admin@sample.com / Pa$$word20
+- Basic user: user@sample.com / Pa$$word20
+ 
+Steps to test (Postman, against the deployed URL):
+1. POST /api/users/logon
+   Body: { "email": "user@sample.com", "password": "Pa$$word20" }  -> 200
+   Save the csrfToken from the response.
+2. GET /api/analytics/users -> 401 "You are not authorized to access this route."
+3. GET /api/tasks -> 200 (regular routes still work)
+4. POST /api/users/logoff with header X-CSRF-TOKEN: <csrfToken> -> 200
+5. POST /api/users/logon
+   Body: { "email": "admin@sample.com", "password": "Pa$$word20" }  -> 200
+6. GET /api/analytics/users -> 200 with all users and pagination
+7. GET /api/analytics/tasks/search?q=Explore -> 200 with results from all users
+8. POST /api/users/logoff with header X-CSRF-TOKEN: <csrfToken> -> 200
