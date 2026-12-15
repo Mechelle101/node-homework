@@ -18,7 +18,7 @@ module.exports = async (req, res, next) => {
     if (err) {
       return send401(res);
     }
-    // req.user = { id: decoded.id }; 
+
     req.user = {
       id: decoded.id,
       // RBAC: "admin,user" -> ["admin", "user"]; no roles -> []
