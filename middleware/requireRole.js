@@ -11,7 +11,7 @@ const requireRole = (role) => {
     if (!roles || !roles.includes(role)) {
       return res
         .status(StatusCodes.UNAUTHORIZED)
-        .json({ message: "You are not authorize." });
+        .json({ message: "You are not authorized." });
     }
 
     next();

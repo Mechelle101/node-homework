@@ -43,7 +43,7 @@ Steps to test (Postman, against the deployed URL):
 1. POST /api/users/logon
    Body: { "email": "user@sample.com", "password": "Pa$$word20" }  -> 200
    Save the csrfToken from the response.
-2. GET /api/analytics/users -> 401 "You are not authorized to access this route."
+2. GET /api/analytics/users -> 401 "You are not authorized."
 3. GET /api/tasks -> 200 (regular routes still work)
 4. POST /api/users/logoff with header X-CSRF-TOKEN: <csrfToken> -> 200
 5. POST /api/users/logon
