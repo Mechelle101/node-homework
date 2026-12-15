@@ -25,7 +25,7 @@ async function comparePassword(inputPassword, storedHash) {
     return crypto.timingSafeEqual(keyBuffer, derivedKey);
 }
 
-const cookieFlags = (req) => {
+const cookieFlags = () => {
     return {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production", //when HTTPS available
@@ -36,6 +36,10 @@ const cookieFlags = (req) => {
 const setJwtCookie = (req, res, user) => {
     // sign JWT, every logon gets a new UUID.
     const payload = { id: user.id, csrfToken: randomUUID() };
+    // RBAC: adding user's roles in the token
+    if(user.roles) {
+        payload.roles = user.roles;
+    }
     const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" });
     // set cookie. the production vs testing flags need to be different
     res.cookie("jwt", token, { ...cookieFlags(req), maxAge: 3600000 }); //expire 1h
@@ -93,7 +97,7 @@ const register = async (req, res, next) => {
         const result = await prisma.$transaction(async (tx) => {
             const newUser = await tx.user.create({
                 data: { name, email, hashedPassword },
-                select: { id: true, email: true, name: true, createdAt: true },
+                select: { id: true, email: true, name: true, createdAt: true, roles: true },
             });
 
             // welcome tasks

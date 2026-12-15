@@ -16,6 +16,7 @@ model User {
   name           String   @db.VarChar(30)
   hashedPassword String   @map("hashed_password") @db.VarChar(255)
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  roles          String   @default("user") @db.VarChar(100)
   Task           Task[]
 
   @@map("users")
